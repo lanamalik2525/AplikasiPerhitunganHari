@@ -1,0 +1,105 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
+public class ApliaksiPerhitunganHari extends JFrame {
+    private JTextField tfStartDate;
+    private JTextField tfEndDate;
+    private JButton btnCalculateDiff;
+    private JLabel lblDiffResult;
+
+    private JTextField tfBaseDate;
+    private JTextField tfDaysToAdd;
+    private JButton btnAddDays;
+    private JLabel lblAddResult;
+
+    private static final DateTimeFormatter DF = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    public AplikasiPerhitunganHari() {
+        initComponents();
+    }
+
+    private void initComponents() {
+        setTitle("Aplikasi Perhitungan Hari");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(520, 300);
+        setLocationRelativeTo(null);
+
+        JPanel pnlDiff = new JPanel();
+        pnlDiff.setBorder(BorderFactory.createTitledBorder("Hitung Selisih Hari (format: yyyy-MM-dd)"));
+        pnlDiff.setLayout(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.insets = new Insets(6,6,6,6);
+        c.anchor = GridBagConstraints.WEST;
+
+        c.gridx = 0; c.gridy = 0; pnlDiff.add(new JLabel("Tanggal Mulai:"), c);
+        c.gridx = 1; tfStartDate = new JTextField(12); pnlDiff.add(tfStartDate, c);
+
+        c.gridx = 0; c.gridy = 1; pnlDiff.add(new JLabel("Tanggal Selesai:"), c);
+        c.gridx = 1; tfEndDate = new JTextField(12); pnlDiff.add(tfEndDate, c);
+
+        c.gridx = 0; c.gridy = 2; btnCalculateDiff = new JButton("Hitung Selisih"); pnlDiff.add(btnCalculateDiff, c);
+        c.gridx = 1; lblDiffResult = new JLabel(" "); pnlDiff.add(lblDiffResult, c);
+
+        JPanel pnlAdd = new JPanel();
+        pnlAdd.setBorder(BorderFactory.createTitledBorder("Tambah Hari ke Tanggal"));
+        pnlAdd.setLayout(new GridBagLayout());
+        GridBagConstraints d = new GridBagConstraints();
+        d.insets = new Insets(6,6,6,6);
+        d.anchor = GridBagConstraints.WEST;
+
+        d.gridx = 0; d.gridy = 0; pnlAdd.add(new JLabel("Tanggal Dasar:"), d);
+        d.gridx = 1; tfBaseDate = new JTextField(12); pnlAdd.add(tfBaseDate, d);
+
+        d.gridx = 0; d.gridy = 1; pnlAdd.add(new JLabel("Jumlah Hari (+/-):"), d);
+        d.gridx = 1; tfDaysToAdd = new JTextField(6); pnlAdd.add(tfDaysToAdd, d);
+
+        d.gridx = 0; d.gridy = 2; btnAddDays = new JButton("Tambahkan"); pnlAdd.add(btnAddDays, d);
+        d.gridx = 1; lblAddResult = new JLabel(" "); pnlAdd.add(lblAddResult, d);
+
+        setLayout(new BorderLayout());
+        JPanel center = new JPanel(new GridLayout(2,1));
+        center.add(pnlDiff);
+        center.add(pnlAdd);
+        add(center, BorderLayout.CENTER);
+
+        JLabel footer = new JLabel("Format tanggal: yyyy-MM-dd  —  Contoh: 2025-10-25");
+        footer.setBorder(BorderFactory.createEmptyBorder(8,8,8,8));
+        add(footer, BorderLayout.SOUTH);
+
+        btnCalculateDiff.addActionListener(e -> calculateDifference());
+        btnAddDays.addActionListener(e -> addDaysToDate());
+    }
+
+    private void calculateDifference(){
+        try{
+            LocalDate d1 = LocalDate.parse(tfStartDate.getText(), DF);
+            LocalDate d2 = LocalDate.parse(tfEndDate.getText(), DF);
+            long daysBetween = java.time.temporal.ChronoUnit.DAYS.between(d1, d2);
+            lblDiffResult.setText("Selisih: " + Math.abs(daysBetween) + " hari");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Periksa format tanggal (yyyy-MM-dd)", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void addDaysToDate(){
+        try{
+            LocalDate d = LocalDate.parse(tfBaseDate.getText(), DF);
+            long add = Long.parseLong(tfDaysToAdd.getText());
+            LocalDate result = d.plusDays(add);
+            lblAddResult.setText("Hasil: " + result.format(DF) + " (" + result.getDayOfWeek() + ")");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Input salah! Pastikan format benar.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    public static void main(String[] args){
+        try{
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        }catch(Exception e){}
+        SwingUtilities.invokeLater(() -> new AplikasiPerhitunganHari().setVisible(true));
+    }
+}
